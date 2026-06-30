@@ -218,3 +218,166 @@ input:focus {
   color: #9ca3af;
   margin-top: 40px;
 }
+
+.muted {
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tabs button {
+  background: transparent;
+  color: #6b7280;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  padding: 8px 12px;
+}
+
+.tabs button.active {
+  color: #6366f1;
+  border-bottom-color: #6366f1;
+}
+
+/* Profile */
+.profile-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.profile-card h2 {
+  margin-top: 0;
+}
+
+.profile-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.profile-card input,
+.profile-card textarea {
+  font-size: 0.95rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.profile-card input:disabled {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.profile-card button {
+  align-self: flex-start;
+}
+
+/* Users directory */
+.users-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.user-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.user-row {
+  background: white;
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #6366f1;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.user-info .bio {
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.joined {
+  white-space: nowrap;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+/* Community leaderboard */
+.users .stats code {
+  background: #eef2ff;
+  color: #4338ca;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.leaderboard {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.leaderboard li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.leaderboard .rank {
+  font-weight: 700;
+  color: #6366f1;
+  width: 28px;
+}
+
+.leaderboard .lb-name {
+  flex: 1;
+  min-width: 0;
+}

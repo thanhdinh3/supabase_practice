@@ -9,7 +9,10 @@ A small but complete React + Supabase app for practicing the full stack:
 | **Row Level Security** | [supabase/migrations/20260625000000_init.sql](supabase/migrations/20260625000000_init.sql) |
 | **Realtime** (live updates) | `useTasks` channel subscription |
 | **Storage** (file attachments) | [src/components/TaskItem.tsx](src/components/TaskItem.tsx) |
-| **Edge Function** | [supabase/functions/task-stats/index.ts](supabase/functions/task-stats/index.ts) |
+| **Edge Function** (caller JWT, RLS applies) | [supabase/functions/task-stats/index.ts](supabase/functions/task-stats/index.ts) |
+| **Edge Function** (service-role, bypasses RLS) | [supabase/functions/community-stats/index.ts](supabase/functions/community-stats/index.ts) |
+| **Profiles** (view/edit own) | [src/components/Profile.tsx](src/components/Profile.tsx), [src/hooks/useProfile.ts](src/hooks/useProfile.ts) |
+| **User directory** (paginated, read-only) | [src/components/UsersList.tsx](src/components/UsersList.tsx), [src/hooks/useUsers.ts](src/hooks/useUsers.ts) |
 
 ## Prerequisites
 
@@ -100,8 +103,36 @@ The CLI runs the whole stack (Postgres, Auth, Storage, Realtime, Edge Runtime) i
 - **Storage** — attachments go to the private `attachments` bucket under
   `<user_id>/<task_id>/<file>`. A storage RLS policy isolates each user's folder,
   and downloads use short-lived **signed URLs**.
-- **Edge Function** — `task-stats` runs server-side with the caller's JWT (so RLS
-  still applies) and returns aggregate counts + completion rate.
+- **Edge Functions — where business logic lives.** Two functions demonstrate the
+  two ways to run server-side logic, and why logic belongs here rather than in SQL:
+  - `task-stats` runs with the **caller's JWT**, so RLS still applies — it only ever
+    sees the caller's own rows. Use this for per-user server logic.
+    aggregate across *all* users (totals + a top-contributors leaderboard). The
+    browser client physically cannot compute this — RLS restricts it to its own rows —
+    so cross-user reads need a privileged path.
+
+  **Why the cross-user aggregation lives in SQL, not TypeScript:** a first version
+  fetched *every* task row into the function and looped in JS — fine for a demo, but it
+  doesn't scale (full table transfer + memory, no index use). The optimized version
+  pushes the work into a `community_stats()` Postgres function
+  ([migration](supabase/migrations/20260626100000_community_stats_fn.sql)) that does
+  `count` / `group by` / `limit` with a partial index and returns a tiny JSON blob.
+  It's `SECURITY DEFINER` (so it reads across users, bypassing RLS) but exposes *only*
+  that one safe aggregate — far less privilege than a service-role key. The Edge
+  Function just forwards the caller's JWT and calls it (and the client could even call
+  `supabase.rpc('community_stats')` directly, skipping the function).
+
+  Takeaway: SQL/RLS handles **authorization + integrity + set-based data work**
+  (count/group/join/paginate — let Postgres + indexes do it); **procedural business
+  logic is TypeScript** in Edge Functions (or the client). Aggregation is data work, so
+  it belongs in the DB — pulling all rows to count them in TS is the anti-pattern.
+- **Profiles** — a `public.profiles` row mirrors each `auth.users` record (the
+  client can't query `auth.users` directly). A `handle_new_user` trigger creates
+  the row on signup. RLS lets any signed-in user **read** all profiles but only
+  **update their own** (`auth.uid() = id`).
+- **User directory** — `useUsers` pages through `profiles` with
+  `.select('*', { count: 'exact' }).range(from, to)`, excluding the current user.
+  Read-only: there is no insert/delete/update policy for other users' rows.
 
 ## Scripts
 

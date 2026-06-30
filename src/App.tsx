@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useAuth } from './hooks/useAuth'
 import { useTasks } from './hooks/useTasks'
 import { supabase } from './lib/supabase'
@@ -5,10 +6,14 @@ import { Auth } from './components/Auth'
 import { TaskForm } from './components/TaskForm'
 import { TaskItem } from './components/TaskItem'
 import { Stats } from './components/Stats'
+import { Profile } from './components/Profile'
+import { UsersList } from './components/UsersList'
+
+type Tab = 'tasks' | 'profile' | 'users'
 
 export default function App() {
   const { user, loading: authLoading } = useAuth()
-  const { tasks, loading, error, addTask, updateTask, deleteTask } = useTasks(user?.id)
+  const [tab, setTab] = useState<Tab>('tasks')
 
   if (authLoading) return <div className="center">Loading…</div>
   if (!user) return <div className="center"><Auth /></div>
@@ -25,6 +30,30 @@ export default function App() {
         </button>
       </header>
 
+      <nav className="tabs">
+        <button className={tab === 'tasks' ? 'active' : ''} onClick={() => setTab('tasks')}>
+          Tasks
+        </button>
+        <button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}>
+          Profile
+        </button>
+        <button className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}>
+          Users
+        </button>
+      </nav>
+
+      {tab === 'tasks' && <TasksView userId={user.id} />}
+      {tab === 'profile' && <Profile userId={user.id} />}
+      {tab === 'users' && <UsersList userId={user.id} />}
+    </div>
+  )
+}
+
+function TasksView({ userId }: { userId: string }) {
+  const { tasks, loading, error, addTask, updateTask, deleteTask } = useTasks(userId)
+
+  return (
+    <>
       <Stats />
       <TaskForm onAdd={addTask} />
 
@@ -41,6 +70,6 @@ export default function App() {
           ))}
         </ul>
       )}
-    </div>
+    </>
   )
 }

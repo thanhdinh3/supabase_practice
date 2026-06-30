@@ -24,6 +24,20 @@ export type TaskInsert = {
 
 export type TaskUpdate = Partial<TaskInsert>
 
+export type Profile = {
+  id: string
+  email: string | null
+  full_name: string | null
+  bio: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type ProfileUpdate = {
+  full_name?: string | null
+  bio?: string | null
+}
+
 export type Database = {
   public: {
     Tables: {
@@ -31,6 +45,12 @@ export type Database = {
         Row: Task
         Insert: TaskInsert & { user_id?: string }
         Update: TaskUpdate
+        Relationships: []
+      }
+      profiles: {
+        Row: Profile
+        Insert: { id: string } & ProfileUpdate & { email?: string | null }
+        Update: ProfileUpdate
         Relationships: []
       }
     }
